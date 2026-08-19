@@ -1,0 +1,26 @@
+python train.py \
+  -data Cifar-10 \
+  -root "$(pwd)/data" \
+  -norm standardize \
+  -batch 128 \
+  -tbatch 100 \
+  -x 30 \
+  -s 0 \
+  -aug random_h_flip random_crop cutout \
+  -test 1 \
+  -model cnn \
+  -act relu \
+  -fil 16 32 \
+  -str 2 2 \
+  -ker 3 3 \
+  -pad 0 \
+  -lin 64 \
+  -bn 1 \
+  -l 0.1 \
+  -sched MultiStep \
+  -mile 15 25 \
+  -optim SGD \
+  -wd 0.0005 \
+  -mom 0.9 \
+  -en cifar10_simplecnn_16-32_bn \
+  -save 1

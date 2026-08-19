@@ -5,3 +5,5 @@ log*
 *.png
 *tar*
 *.sh
+
+/data

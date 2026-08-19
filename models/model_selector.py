@@ -29,6 +29,7 @@ class ModelSelector():
                               filters=args.filters,
                               strides=args.strides,
                               kernel_sizes=args.kernel_sizes,
+                              paddings=args.paddings,
                               linear_widths=args.linear_widths,
                               use_batch_norm=args.use_batch_norm)
         else:

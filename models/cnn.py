@@ -10,30 +10,43 @@ class CNNSimple(nn.Module):
                  filters=(32, 64, 128, 256),
                  strides=(2, 2, 2, 2),
                  kernel_sizes=(3, 3, 3, 3),
+                 paddings=(1, 1, 1, 1),
                  linear_widths=(256,),
                  activation=nn.LeakyReLU(),
                  num_classes=10,
                  use_batch_norm=False):
         super(CNNSimple, self).__init__()
+        conv_lengths = {
+            'filters': len(filters),
+            'strides': len(strides),
+            'kernel_sizes': len(kernel_sizes),
+            'paddings': len(paddings),
+        }
+        if len(set(conv_lengths.values())) > 1:
+            raise ValueError(
+                'filters, strides, kernel_sizes, and paddings must all have the same '
+                'length (one entry per conv layer), got: {}'.format(conv_lengths)
+            )
         self.activation = activation
         conv_list = []
         out_spatial_dims = in_shape[0]  # To keep track of how big the spatial dims are, for later housekeeping
 
-        for i, (filter, stride, kernel_size) in enumerate(zip(filters, strides, kernel_sizes)):
+        for i, (filter, stride, kernel_size, padding) in enumerate(zip(filters, strides, kernel_sizes, paddings)):
             channels_in = in_shape[2] if i == 0 else filters[i-1]
             channels_out = filter
             if use_batch_norm:
+                print("Sequential cnn with batchnorm!!!")
                 conv_list.append(
                     nn.Sequential(
                         nn.Conv2d(channels_in,
                                   channels_out,
                                   kernel_size=kernel_size,
                                   stride=stride,
-                                  padding=1,
+                                  padding=padding,
                                   bias=False
                                   ),
+                        nn.BatchNorm2d(channels_out),
                         activation,
-                        nn.BatchNorm2d(channels_out)
                     )
                 )
             else:
@@ -43,13 +56,13 @@ class CNNSimple(nn.Module):
                                   channels_out,
                                   kernel_size=kernel_size,
                                   stride=stride,
-                                  padding=1,
+                                  padding=padding,
                                   bias=True
                                   ),
                         activation
                     )
                 )
-            out_spatial_dims //= stride
+            out_spatial_dims = (out_spatial_dims + 2 * padding - kernel_size) // stride + 1
 
         self.conv_layers = nn.Sequential(*conv_list)
         # Now do the linear layers
@@ -76,6 +89,7 @@ def SimpleModel(in_shape=(28, 28, 1),
                 filters=(32, 64, 128, 256),
                 strides=(2, 2, 2, 2),
                 kernel_sizes=(3, 3, 3, 3),
+                paddings=(1, 1, 1, 1),
                 linear_widths=(256,),
                 num_classes=10,
                 use_batch_norm=False):
@@ -92,6 +106,7 @@ def SimpleModel(in_shape=(28, 28, 1),
                      filters=filters,
                      strides=strides,
                      kernel_sizes=kernel_sizes,
+                     paddings=paddings,
                      linear_widths=linear_widths,
                      num_classes=num_classes,
                      use_batch_norm=use_batch_norm)

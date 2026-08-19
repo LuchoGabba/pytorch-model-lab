@@ -60,6 +60,8 @@ def parse_args():
                         help='Strides')
     parser.add_argument('-ker', '--kernel_sizes', type=int, nargs='+', default=[3, 3, 3, 3],
                         help='Kernels')
+    parser.add_argument('-pad', '--paddings', type=int, nargs='+', default=[1, 1, 1, 1],
+                        help='Paddings')
     parser.add_argument('-lin', '--linear_widths', type=int, nargs='+', default=[256, 128],
                         help='Additional linear layer widths. If empty, cnn goes from conv outs to single linear layer')
     parser.add_argument('-bn', '--use_batch_norm', type=int, default=0,
